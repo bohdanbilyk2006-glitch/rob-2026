@@ -80,12 +80,9 @@ pochatok_dilyanky = pochatok_kolis
 stan = "poshuk_vyizdu"
 uspikh = False
 pochatok_mitky = None
-porivnyan = 0
-rozbizhnostei = 0
-poperednia_rozbizhnist = False
 print("Старт: %s. Ліворуч %.1f см, праворуч %.1f см, попереду %.1f см" %
-      (stan, ultra_livo.distance_centimeters,
-       ultra_pravo.distance_centimeters, ultra.distance_centimeters))
+      (stan, ultra_livo.distance_centimeters, ultra_pravo.distance_centimeters,
+       ultra.distance_centimeters))
 
 while stan != "gotovo":
     zaraz = time.time()
@@ -103,24 +100,14 @@ while stan != "gotovo":
 
     if stan == "poshuk_vyizdu":
         proydeno = vidstan(pochatok_kolis)
-        if proydeno >= 160:
-            livo = ultra_livo.distance_centimeters
-            pravo = ultra_pravo.distance_centimeters
-            vidkryto_livo = livo > PORIH_PROIMU
-            vidkryto_pravo = pravo > PORIH_PROIMU
-            rozbizhnist = vidkryto_livo != vidkryto_pravo
-            porivnyan += 1
-            if rozbizhnist and not poperednia_rozbizhnist:
-                rozbizhnostei += 1
-                rishennya = "вихід праворуч" if vidkryto_pravo else "продовжую прямо"
-                print("%.1f с: розбіжність %d, ліворуч %.1f см, праворуч %.1f см, %s" %
-                      (zaraz - pochatok, rozbizhnostei, livo, pravo, rishennya))
-            poperednia_rozbizhnist = rozbizhnist
-            # На першому Т-перехресті зовнішня стіна ліворуч, а вихід праворуч.
-            if vidkryto_pravo and not vidkryto_livo:
-                perekhid("do_tsentru", "вихід праворуч, шлях %.1f см" % proydeno)
-                continue
-        pryamo(KRUIZ, 0)
+        livo = ultra_livo.distance_centimeters
+        pravo = ultra_pravo.distance_centimeters
+        # На виході зі стартової гілки праворуч прохід, а ліворуч зовнішня стіна.
+        if proydeno >= 160 and pravo > PORIH_PROIMU >= livo:
+            perekhid("do_tsentru", "прохід праворуч %.1f см, стіна ліворуч %.1f см, шлях %.1f см" %
+                     (pravo, livo, proydeno))
+        else:
+            pryamo(KRUIZ, 0)
 
     elif stan == "do_tsentru":
         # Датчик бачить край проїзду раніше, ніж вісь робота доходить до його середини.
@@ -171,7 +158,5 @@ while stan != "gotovo":
     time.sleep(0.02)
 
 tank.off()
-print("Датчики на пошуку виходу: порівнянь %d, епізодів розбіжності %d" %
-      (porivnyan, rozbizhnostei))
 print("Результат:", "успіх" if uspikh else "не виконано")
 print("Час: %.1f с" % (time.time() - pochatok))

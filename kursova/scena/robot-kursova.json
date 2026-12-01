@@ -1,8 +1,8 @@
 {
-  "name": "Koridor 2-1-1 Duo",
+  "name": "Koridor 2-1-1 kursova",
   "shortDescription": "Робот для пошуку червоної мітки у прямих коридорах",
-  "longDescription": "Два бокові ультразвукові датчики стандартного singleFollower: правий на вході 6 і лівий на вході 7.",
-  "longerDescription": "<h3>#robot-dimensions#</h3><ul><li>#robot-wheelDiameter#: 5.6 cm</li><li>#robot-wheelSpacing#: 15.2 cm</li></ul><h3>#robot-actuators#</h3><ul><li>#robot-port# A : #robot-leftWheel#</li><li>#robot-port# B : #robot-rightWheel#</li><li>#robot-port# C : #robot-electromagnet#</li></ul><h3>#robot-sensors#</h3><ul><li>#robot-port# 1 : #robot-color#</li><li>#robot-port# 2 : #robot-ultrasonic#</li><li>#robot-port# 3 : #robot-gyro#</li><li>#robot-port# 4 : GPS</li><li>#robot-port# 5 : Pen</li></ul><p>Порт 6: правий ультразвуковий датчик. Порт 7: лівий ультразвуковий датчик.</p>",
+  "longDescription": "Конфігурація для курсової з правим і лівим ультразвуковими датчиками на входах 6 та 7.",
+  "longerDescription": "<h3>#robot-dimensions#</h3><ul><li>#robot-wheelDiameter#: 5.6 cm</li><li>#robot-wheelSpacing#: 15.2 cm</li></ul><h3>#robot-actuators#</h3><ul><li>#robot-port# A : #robot-leftWheel#</li><li>#robot-port# B : #robot-rightWheel#</li><li>#robot-port# C : #robot-electromagnet#</li></ul><h3>#robot-sensors#</h3><ul><li>#robot-port# 1 : #robot-color#</li><li>#robot-port# 2 : #robot-ultrasonic#</li><li>#robot-port# 3 : #robot-gyro#</li><li>#robot-port# 4 : GPS</li><li>#robot-port# 5 : Pen</li></ul><p>Порт 6 — правий ультразвуковий датчик. Порт 7 — лівий ультразвуковий датчик.</p>",
   "thumbnail": "images/robots/singleFollower.jpg",
   "bodyHeight": 4,
   "bodyWidth": 14,
@@ -20,9 +20,9 @@
   "wheelFriction": 10,
   "bodyFriction": 0,
   "casterFriction": 0,
-  "color": "#24344A",
+  "color": "#F09C0D",
   "imageType": "all",
-  "imageURL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAADICAIAAADdvUsCAAAC30lEQVR42u3dMU4CQRSA4ZnNtm5CSBZ7KTwAia01jbewtLLyAFZWlt6CG3gMjyAkxgR71oLEysgjGwLufF+jBSFm5M+DfSh5OpsnYtabziEENVV2CEGVIwARgggBEYIIARGCCAERgggBEYIIARGCCAERggiBw6sdQX+393fbb16enp0GJiGIEBAhiBAQYZGWi9YhiBAdIkId6lCE6BARkpaLVooixEhEhOhQhOgQEaJDEaJDRIgORYjVBSLESBQhOkSE6FCE6BARokMRokOSf3noMf3Lzzy5WfndmYRYIYoQKepQhOhQhKBDEaJDEYIORYgORQhWFyLESBQh6FCE6FCE8MP7S0WIAkWIAkn+lAn5mYQoEBGiQBGiQESIAkWIAhEhCkxWFMgPEXo0p95v7FSgp6OYgSJEgYgQBYoQBSJCFChCFEiyokB+JiEKRIQoUIQoEBGiQBGiQESIApMVBfLDJESBIkSBiBAFihAFIkIQISBCGJQ8nc2dQtB60zmEoKbKDsEkBBECIgQRAiIEEQIiBBECIgQRAiIEEQIiBBECIoTTUX99fjiFoGY0dgiYhCBCQIQgQkCEIEJAhCBCQIQgQkCEIEJAhCBCQIQgQkCEIEJAhCBCQIQgQiCk3n55f738+3bn12/xOy3n3sAkBBECIoQhRLjzhdDOl1J7vawazL2BSQgiBEQIIgRECAOI0AVSF0gxCSGV+95RDueh7fa6/eMqF/gjmYSACEGEgAih+AhtKWwpMAlBhIAIQYSACEGEwHEitKWwpcAkBBECIgQRAiKEYiN0gdQFUkxCECEgQhAhIEIQIXCcCG0pbCkwCUGEgAhBhIAIIfloNPo5wc8V81Fn/2MS2lLYUuDpKIgQECGIEBAhFBuhC6QukGISgggBEcKw5cnFlVMIOhuNHQImIYgQECGIEBAhiBAQIYgQECGIEBAhiBAQIYgQECGIEBAhiBAQIYgQECGIEAj5BngC6y2hf5J/AAAAAElFTkSuQmCC",
+  "imageURL": "",
   "components": [
     {
       "type": "ColorSensor",
