@@ -1,18 +1,34 @@
 from ev3dev2.motor import MoveTank, OUTPUT_A, OUTPUT_B, SpeedPercent
-from ev3dev2.sensor import INPUT_1, INPUT_2
-from ev3dev2.sensor.lego import ColorSensor, UltrasonicSensor
+from ev3dev2.sensor import INPUT_1, INPUT_2, INPUT_3, INPUT_6
+from ev3dev2.sensor.lego import ColorSensor, GyroSensor, UltrasonicSensor
 import time
 import math
 
 tank = MoveTank(OUTPUT_A, OUTPUT_B)
 color = ColorSensor(INPUT_1)
 ultra = UltrasonicSensor(INPUT_2)
+gyro = GyroSensor(INPUT_3)
+ultra_pravo = UltrasonicSensor(INPUT_6)
+
 PORIH_PIDHODU = 45
 PORIH_MITKY = 67
 ZAIZD_CM = 18
 DIAMETR_KOLESA = 5.6
-TIMEOUT_STANU = 20
 LIMIT_MISIYI = 90
+PORIH_PROIMU = 75
+KRUIZ = 35
+VIDSTAN_DO_TSYENTRU = 250
+VIDSTAN_PO_KORYDORU = 390
+TIMEOUT = {
+    "poshuk_vyizdu": 30,
+    "do_tsentru": 8,
+    "povorot_pravo": 6,
+    "poperechnyi_korydor": 35,
+    "povorot_livo": 6,
+    "poshuk": 30,
+    "pidhid": 20,
+    "zupynka": 5,
+}
 
 
 def chervone():
@@ -24,22 +40,47 @@ def polozhennya_kolis():
     return (tank.left_motor.position + tank.right_motor.position) / 2
 
 
+def vidstan(start):
+    return (polozhennya_kolis() - start) * math.pi * DIAMETR_KOLESA / 360
+
+
+def pryamo(shvydkist, kurs):
+    popravka = max(-8, min(8, 1.5 * (kurs - gyro.angle)))
+    tank.on(SpeedPercent(shvydkist + popravka), SpeedPercent(shvydkist - popravka))
+
+
+def povorot(kurs):
+    pomylka = kurs - gyro.angle
+    if abs(pomylka) <= 2:
+        return True
+    shvydkist = max(6, min(20, abs(pomylka) * 0.6))
+    if pomylka < 0:
+        shvydkist = -shvydkist
+    tank.on(SpeedPercent(shvydkist), SpeedPercent(-shvydkist))
+    return False
+
+
 def perekhid(novyi, prychyna):
-    global stan, vkhid
+    global stan, vkhid, pochatok_dilyanky
     tank.off()
     print("%.1f с: %s -> %s (%s)" %
           (time.time() - pochatok, stan, novyi, prychyna))
     stan = novyi
     vkhid = time.time()
+    pochatok_dilyanky = polozhennya_kolis()
 
 
 time.sleep(0.5)
+gyro.reset()
 pochatok = time.time()
 vkhid = pochatok
-stan = "poshuk"
+pochatok_kolis = polozhennya_kolis()
+pochatok_dilyanky = pochatok_kolis
+stan = "poshuk_vyizdu"
 uspikh = False
 pochatok_mitky = None
-print("Старт: poshuk")
+print("Старт: %s. Праворуч %.1f см, попереду %.1f см" %
+      (stan, ultra_pravo.distance_centimeters, ultra.distance_centimeters))
 
 while stan != "gotovo":
     zaraz = time.time()
@@ -48,32 +89,60 @@ while stan != "gotovo":
     if zaraz - pochatok >= LIMIT_MISIYI:
         perekhid("gotovo", "ліміт місії 90 с")
         continue
-    if zaraz - vkhid >= TIMEOUT_STANU:
-        print("таймаут у стані", stan)
-        perekhid("gotovo", "таймаут 20 с")
+    if zaraz - vkhid >= TIMEOUT[stan]:
+        perekhid("gotovo", "таймаут у стані " + stan)
         continue
-    if ultra.distance_centimeters < 15:
+    if stan not in ("povorot_pravo", "povorot_livo", "zupynka") and ultra.distance_centimeters < 15:
         perekhid("gotovo", "перешкода ближче 15 см")
         continue
 
-    if stan == "poshuk":
+    if stan == "poshuk_vyizdu":
+        pravo = ultra_pravo.distance_centimeters
+        # Далека стіна праворуч означає вихід із гілки у поперечний коридор.
+        if vidstan(pochatok_kolis) >= 160 and pravo > PORIH_PROIMU:
+            perekhid("do_tsentru", "прохід праворуч %.1f см; попереду %.1f см; шлях %.1f см" %
+                     (pravo, ultra.distance_centimeters, vidstan(pochatok_kolis)))
+        else:
+            pryamo(KRUIZ, 0)
+
+    elif stan == "do_tsentru":
+        # Датчик бачить край проїзду раніше, ніж вісь робота доходить до його середини.
+        if vidstan(pochatok_kolis) >= VIDSTAN_DO_TSYENTRU:
+            perekhid("povorot_pravo", "вісь у поперечному коридорі")
+        else:
+            pryamo(22, 0)
+
+    elif stan == "povorot_pravo":
+        if povorot(90):
+            perekhid("poperechnyi_korydor", "поворот за гіроскопом %.1f°" % gyro.angle)
+
+    elif stan == "poperechnyi_korydor":
+        proydeno = vidstan(pochatok_dilyanky)
+        if proydeno >= VIDSTAN_PO_KORYDORU:
+            perekhid("povorot_livo", "досягнуто гілки за одометрією %.1f см" % proydeno)
+        else:
+            pryamo(KRUIZ if proydeno < VIDSTAN_PO_KORYDORU - 35 else 17, 90)
+
+    elif stan == "povorot_livo":
+        if povorot(0):
+            perekhid("poshuk", "в’їзд у гілку, курс %.1f°" % gyro.angle)
+
+    elif stan == "poshuk":
         if r >= PORIH_PIDHODU:
             perekhid("pidhid", "частка червоного %.1f%%" % r)
         else:
-            tank.on(SpeedPercent(5), SpeedPercent(5))
+            pryamo(KRUIZ if vidstan(pochatok_dilyanky) < 200 else 10, 0)
 
     elif stan == "pidhid":
         # Відлік 18 см починається лише після виявлення червоної мітки.
         if pochatok_mitky is None and r >= PORIH_MITKY:
             pochatok_mitky = polozhennya_kolis()
             print("%.1f с: мітку знайдено, заїжджаю на 18 см" % (zaraz - pochatok))
-        proydeno = 0
-        if pochatok_mitky is not None:
-            proydeno = (polozhennya_kolis() - pochatok_mitky) * math.pi * DIAMETR_KOLESA / 360
+        proydeno = 0 if pochatok_mitky is None else vidstan(pochatok_mitky)
         if proydeno >= ZAIZD_CM:
             perekhid("zupynka", "заїзд %.1f см; червоне %.1f%%" % (proydeno, r))
         else:
-            tank.on(SpeedPercent(4), SpeedPercent(4))
+            pryamo(4, 0)
 
     elif stan == "zupynka":
         if r < PORIH_MITKY:
